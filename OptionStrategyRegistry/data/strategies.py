@@ -166,5 +166,40 @@ class OptionStrategy:
 
 ### Option Strategy Registry
 class OptionStrategyRegistry(Registry):
+    def __new__(cls):
+        return super().__new__(cls, "strategies", "strategies.yaml")
 
-### TODO
+    def register(self, key: str, value):
+        ok = super().register(key, value)
+        if not ok:
+            return False
+
+        if isinstance(value, OptionStrategy):
+            strat = value
+        elif isinstance(value, dict):
+            for s in OptionStrategy.schema:
+                if s not in value:
+                    raise ValueError(f"Missing key {s} in strategy definition for {key}.")
+            strat = OptionStrategy.createFromDict(key, value)
+        elif isinstance(value, (list, tuple)):
+            if len(value) != 3:
+                raise ValueError(
+                    "List/tuple strategy must contain three elements: opt_types, delta_strikes, weights"
+                )
+            opt_types, delta_strikes, weights = value
+            strat = OptionStrategy.createFromList(key, opt_types, delta_strikes, weights)
+        else:
+            raise ValueError(f"Unsupported strategy format for key {key}.")
+
+        self._registry[key.upper()] = strat
+        return True
+
+    def get(self, name: str):
+        key = name.upper()
+        if key in self._registry:
+            return self._registry.get(key)
+        raise Exception(f"Strategy {name} does not exist")
+
+    def list_registry_keys(self):
+        return list(self._registry.keys())
+    pass

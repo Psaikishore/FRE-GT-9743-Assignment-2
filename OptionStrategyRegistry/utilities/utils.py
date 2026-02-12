@@ -2,9 +2,9 @@ import os, sys
 import pandas as pd
 import platform
 from io import StringIO, BytesIO
-from pydrive2.auth import GoogleAuth
-from pydrive2.drive import GoogleDrive
-import torch
+#from pydrive2.auth import GoogleAuth
+#from pydrive2.drive import GoogleDrive
+#import torch
 import pickle
 
 
@@ -23,7 +23,7 @@ def get_device():
     elif platform.system().upper() == "WINDOWS":
         return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-
+'''
 ### G - drive
 def get_google_driver_handler():
     gauth = GoogleAuth()
@@ -106,5 +106,5 @@ def send_file_to_google_drive(input_df: pd.DataFrame, folder_name: str, file_nam
     os.remove(file_name)
     print(f"Upload {file_name} to Google Drive folder {folder_name} successfully.")
 
-
+'''
 ###
